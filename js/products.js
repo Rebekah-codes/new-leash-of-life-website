@@ -170,6 +170,25 @@ const products = [
     image: "/assets/images/products/SC1883-main.jpg",
     description: "Long plush dog toy, 51cm, with four squeakers and a rope loop.",
   },
+  {
+    id: 11,
+    sku: "SC2071",
+    name: "Smart Choice Rubber Ball Treat-Dispensing Dog Toy 7cm",
+    price: 2.99,
+    stock: 0,
+    rating: 0,
+    reviews: 0,
+    petType: "Dog",
+    category: "Toys",
+    brand: "Smart Choice",
+    collections: [],
+    image: "/assets/images/products/SC2071-main.jpg",
+    images: [
+      "/assets/images/products/SC2071-main.jpg",
+      "/assets/images/products/SC2071-1.jpg",
+    ],
+    description: "Assorted colours. Treat-dispensing rubber ball.",
+  },
 ];
 
 // Get unique categories
