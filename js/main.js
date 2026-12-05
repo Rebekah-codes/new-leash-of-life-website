@@ -55,6 +55,20 @@ function initGlobalSearch() {
   form.dataset.bound = "true";
 }
 
+function initMobileMenu() {
+  const hamburger = document.getElementById("hamburger");
+  const navContainer = document.querySelector(".nav-container");
+
+  if (!hamburger || !navContainer || hamburger.dataset.bound === "true") return;
+
+  hamburger.addEventListener("click", () => {
+    const isOpen = navContainer.classList.toggle("open");
+    hamburger.setAttribute("aria-expanded", String(isOpen));
+  });
+
+  hamburger.dataset.bound = "true";
+}
+
 async function loadComponent(id, file) {
   const element = document.getElementById(id);
   if (element) {
@@ -66,6 +80,7 @@ async function loadComponent(id, file) {
       if (id === "site-header") {
         initGlobalSearch();
       }
+      initMobileMenu();
       updateStickyOffsets();
     } catch (error) {
       console.error(`Error loading ${file}:`, error);
@@ -126,7 +141,7 @@ const promoOffers = [
     url: "/pages/shop.html?collection=New%20Lines",
   },
   {
-    label: "Clearance bundles while stock lasts",
+    label: "Shop clearance bundles. Stock is limited.",
     url: "/pages/shop.html?collection=Clearance",
   },
 ];
@@ -228,12 +243,22 @@ function renderOfferSlider() {
 
   slider.innerHTML = promoOffers
     .map(
-      (offer, index) => `
-      <a class="offer-slide${index === 0 ? " is-active" : ""}" href="${resolveSitePath(offer.url)}">
-        <span class="offer-slide-tag">Live Offer</span>
-        <strong>${offer.label}</strong>
-      </a>
-    `,
+      (offer, index) => {
+        const messageLines = offer.label.split(". ");
+        const message = messageLines
+          .map(
+            (line, lineIndex) =>
+              `<span class="offer-slide-line">${line}${lineIndex < messageLines.length - 1 ? "." : ""}</span>`,
+          )
+          .join(" ");
+
+        return `
+          <a class="offer-slide${index === 0 ? " is-active" : ""}" href="${resolveSitePath(offer.url)}">
+            <span class="offer-slide-tag">Live Offer</span>
+            <strong>${message}</strong>
+          </a>
+        `;
+      },
     )
     .join("");
 }
@@ -384,21 +409,6 @@ function initHomePage() {
 }
 
 document.addEventListener("DOMContentLoaded", initHomePage);
-
-// ------------------------------
-// MOBILE MENU TOGGLE
-// ------------------------------
-
-document.addEventListener("DOMContentLoaded", () => {
-  const hamburger = document.getElementById("hamburger");
-  const navContainer = document.querySelector(".nav-container");
-
-  if (hamburger && navContainer) {
-    hamburger.addEventListener("click", () => {
-      navContainer.classList.toggle("open");
-    });
-  }
-});
 
 // ------------------------------
 // SHOP PAGE LOGIC
