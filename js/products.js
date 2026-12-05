@@ -189,6 +189,26 @@ const products = [
     ],
     description: "Assorted colours. Treat-dispensing rubber ball.",
   },
+  {
+    id: 12,
+    sku: "SC2036",
+    name: "Smart Choice Fluttering Rotating Butterfly Cat Toy",
+    price: 5.99,
+    stock: 0,
+    rating: 0,
+    reviews: 0,
+    petType: "Cat",
+    category: "Toys",
+    brand: "Smart Choice",
+    collections: [],
+    image: "/assets/images/products/SC2036-main.jpg",
+    images: [
+      "/assets/images/products/SC2036-main.jpg",
+      "/assets/images/products/SC2036-1.jpg",
+    ],
+    description:
+      "Assorted colours. Rotating butterfly with ribbons and two speed settings.",
+  },
 ];
 
 // Get unique categories
