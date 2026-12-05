@@ -153,6 +153,30 @@ function getStars(rating) {
   return "★".repeat(fullStars) + "☆".repeat(5 - fullStars);
 }
 
+function getProductImage(product) {
+  return resolveSitePath(getProductImages(product)[0]);
+}
+
+function getProductImages(product) {
+  const imagePaths = Array.isArray(product.images)
+    ? product.images
+    : [product.image];
+  const validImagePaths = imagePaths.filter(
+    (imagePath) => typeof imagePath === "string" && imagePath.trim() !== "",
+  );
+
+  return validImagePaths.length > 0
+    ? validImagePaths
+    : [placeholderProductImage];
+}
+
+function handleProductImageError(image) {
+  if (image.dataset.fallbackApplied === "true") return;
+
+  image.dataset.fallbackApplied = "true";
+  image.src = placeholderProductImage;
+}
+
 function createProductCardHTML(product, detailLabel = "View Details") {
   const oldPriceMarkup = product.oldPrice
     ? `<p class="product-price-previous">Was £${product.oldPrice.toFixed(2)}</p>`
@@ -169,7 +193,7 @@ function createProductCardHTML(product, detailLabel = "View Details") {
   return `
     <article class="product-card">
       <span class="product-badge">${getCollectionTag(product)}</span>
-      <img src="${resolveSitePath(product.image)}" alt="${product.name}" class="product-image">
+      <img src="${getProductImage(product)}" alt="${product.name}" class="product-image" onerror="handleProductImageError(this)">
 
       <div class="product-info">
         <h3 class="product-name">${product.name}</h3>
@@ -526,8 +550,31 @@ function initProductPage() {
     return;
   }
 
+  const productImages = getProductImages(product);
+  const hasGallery = productImages.length > 1;
+
   container.innerHTML = `
-        <img src="${product.image}" alt="${product.name}">
+        <div class="product-gallery" data-gallery-index="0">
+          <div class="product-gallery-main">
+            <button type="button" class="gallery-arrow gallery-arrow-previous" data-gallery-action="previous" aria-label="Previous product image"${hasGallery ? "" : " disabled"}>&lsaquo;</button>
+            <img src="${getProductImage(product)}" alt="${product.name} - image 1 of ${productImages.length}" class="product-detail-image" data-gallery-image onerror="handleProductImageError(this)">
+            <button type="button" class="gallery-arrow gallery-arrow-next" data-gallery-action="next" aria-label="Next product image"${hasGallery ? "" : " disabled"}>&rsaquo;</button>
+          </div>
+          ${
+            hasGallery
+              ? `<div class="product-gallery-thumbnails" aria-label="Product images">
+                  ${productImages
+                    .map(
+                      (imagePath, index) =>
+                        `<button type="button" class="gallery-thumbnail${index === 0 ? " is-active" : ""}" data-gallery-index="${index}" aria-label="View product image ${index + 1} of ${productImages.length}">
+                          <img src="${resolveSitePath(imagePath)}" alt="" aria-hidden="true" onerror="handleProductImageError(this)">
+                        </button>`,
+                    )
+                    .join("")}
+                </div>`
+              : ""
+          }
+        </div>
 
         <div class="product-info-block">
             <h1>${product.name}</h1>
@@ -541,6 +588,43 @@ function initProductPage() {
 }
 
 document.addEventListener("DOMContentLoaded", initProductPage);
+
+function updateProductGallery(gallery, nextIndex) {
+  const productId = new URLSearchParams(window.location.search).get("id");
+  const product = products.find((item) => item.id === parseInt(productId));
+  if (!product) return;
+
+  const productImages = getProductImages(product);
+  const imageIndex =
+    (nextIndex + productImages.length) % productImages.length;
+  const image = gallery.querySelector("[data-gallery-image]");
+  const thumbnails = gallery.querySelectorAll(".gallery-thumbnail");
+
+  gallery.dataset.galleryIndex = imageIndex;
+  image.src = resolveSitePath(productImages[imageIndex]);
+  image.alt = `${product.name} - image ${imageIndex + 1} of ${productImages.length}`;
+  thumbnails.forEach((thumbnail, index) => {
+    thumbnail.classList.toggle("is-active", index === imageIndex);
+  });
+}
+
+document.addEventListener("click", (event) => {
+  const gallery = event.target.closest(".product-gallery");
+  if (!gallery) return;
+
+  const thumbnail = event.target.closest("[data-gallery-index]");
+  if (thumbnail && thumbnail.classList.contains("gallery-thumbnail")) {
+    updateProductGallery(gallery, Number(thumbnail.dataset.galleryIndex));
+    return;
+  }
+
+  const arrow = event.target.closest("[data-gallery-action]");
+  if (!arrow || arrow.disabled) return;
+
+  const currentIndex = Number(gallery.dataset.galleryIndex || 0);
+  const direction = arrow.dataset.galleryAction === "next" ? 1 : -1;
+  updateProductGallery(gallery, currentIndex + direction);
+});
 
 // ------------------------------
 // CART SYSTEM
@@ -670,7 +754,7 @@ function initCartPage() {
 
       return `
             <article class="cart-item" data-product-id="${product.id}">
-                <img src="${resolveSitePath(product.image)}" alt="${product.name}">
+                <img src="${getProductImage(product)}" alt="${product.name}" onerror="handleProductImageError(this)">
 
                 <div class="cart-item-content">
                     <h3>${product.name}</h3>
