@@ -14,8 +14,8 @@ app.use(
     lastModified: true,
     maxAge: "1d",
     setHeaders: (res, filePath) => {
-      // Avoid caching HTML so content updates are visible immediately.
-      if (path.extname(filePath) === ".html") {
+      // Revalidate markup and assets after deployments.
+      if ([".html", ".js", ".css"].includes(path.extname(filePath))) {
         res.setHeader("Cache-Control", "no-cache");
       }
     },
